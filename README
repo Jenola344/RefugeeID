@@ -1,0 +1,351 @@
+# RefugeeID — Self-Sovereign Digital Identity for the Stateless
+
+> *Restoring identity, dignity, and access to 1 billion+ people who lack official documentation.*
+
+---
+
+## Table of Contents
+
+- [Overview](#overview)
+- [Problem Statement](#problem-statement)
+- [Solution](#solution)
+- [Core Features](#core-features)
+- [How It Works](#how-it-works)
+- [Tech Stack](#tech-stack)
+- [Architecture](#architecture)
+- [Smart Contracts](#smart-contracts)
+- [Privacy & Security](#privacy--security)
+- [Partner Integrations](#partner-integrations)
+- [Getting Started](#getting-started)
+- [Roadmap](#roadmap)
+- [Contributing](#contributing)
+- [License](#license)
+
+---
+
+## Overview
+
+**RefugeeID** is a blockchain-based, self-sovereign identity (SSI) platform designed for refugees, stateless individuals, and people displaced by conflict, disaster, or systemic exclusion. It enables anyone — regardless of nationality or physical documentation — to build, own, and present a verifiable digital identity recognized by humanitarian organizations, financial institutions, healthcare providers, and legal services worldwide.
+
+No government. No central authority. Just cryptographic proof that you exist, and that you matter.
+
+---
+
+## Problem Statement
+
+Over **1.1 billion people** globally cannot prove who they are. This includes:
+
+- **117 million forcibly displaced people** (UNHCR, 2024)
+- **Stateless individuals** denied citizenship in countries where they were born
+- **Disaster survivors** whose documents were destroyed
+- **Undocumented migrants** fleeing persecution
+
+Without ID, these individuals are locked out of:
+
+| Domain | Impact |
+|---|---|
+| Financial Services | Cannot open bank accounts, receive remittances, or access mobile money |
+| Healthcare | Denied insurance, medical records continuity, and vaccination programs |
+| Education | Cannot enroll children, access scholarships, or transfer academic credits |
+| Legal Protection | Cannot file asylum claims, sign contracts, or access courts |
+| Aid & Benefits | Cannot receive food, shelter, or cash transfers from relief programs |
+
+Existing solutions — UNHCR registration cards, paper documentation, biometric camp databases — are centralized, fragile, and controlled by institutions rather than individuals. A physical card can be confiscated. A centralized database can be hacked or shut down. A government can revoke citizenship overnight.
+
+**RefugeeID solves this by putting identity ownership in the hands of the individual — permanently, and on-chain.**
+
+---
+
+## Solution
+
+RefugeeID is built on three core principles:
+
+1. **Self-sovereignty** — You own your identity data. No organization can revoke, modify, or access it without your explicit consent.
+2. **Portability** — Your identity travels with you across borders, platforms, and devices via a single wallet address.
+3. **Verifiability** — Third parties (NGOs, banks, hospitals) can verify your credentials without seeing your raw data, using zero-knowledge proofs.
+
+---
+
+## Core Features
+
+### Identity Vault
+A secure, encrypted on-chain profile storing:
+- Full name, date of birth, nationality status
+- Biometric hash (facial recognition, fingerprint — stored as hash only, never raw data)
+- Languages spoken
+- Emergency contacts
+
+### Medical Records Module
+- Vaccination history
+- Chronic conditions and diagnoses
+- Prescription history
+- Blood type and allergies
+- Portable across any partner healthcare provider globally
+
+### Education Credentials
+- Academic certificates and degrees
+- Language proficiency results
+- Vocational training completions
+- Issued by verified institutions, tamper-proof on-chain
+
+### Work & Skills History
+- Employment history verified by past employers
+- Skill endorsements from supervisors and colleagues
+- Freelance and informal work verified through platform integrations
+
+### Aid Eligibility Registry
+- Enrollment in UNHCR, WFP, Red Cross, and partner programs
+- Benefit disbursement history (prevents double-claiming)
+- Camp registration and relocation tracking
+
+### Offline-First Access
+- Identity accessible via QR code or NFC without internet
+- Works in refugee camps, border crossings, and low-connectivity areas
+- Data synced when connectivity is restored
+
+### Multi-Language Interface
+- 30+ languages including Arabic, Dari, Somali, French, Tigrinya, Swahili, and more
+
+---
+
+## How It Works
+
+```
+1. ENROLL
+   User visits a partner NGO, camp registration point, or uses the mobile app
+   → Biometric data captured (hashed locally, never stored raw)
+   → Wallet address generated (or linked to an existing wallet)
+   → Base identity credential issued as an on-chain Verifiable Credential (VC)
+
+2. BUILD PROFILE
+   User adds or receives verified credentials:
+   → Medical providers upload health records (encrypted, user-consented)
+   → Past employers verify work history
+   → Educational institutions issue degree tokens
+   → Aid organizations record benefit eligibility
+
+3. SHARE SELECTIVELY
+   User presents proof to a verifier (border official, hospital, bank):
+   → ZK proof generated — proves a claim without revealing full data
+   → Example: "This person is over 18" without revealing birthdate
+   → Example: "This person is vaccinated" without revealing medical history
+
+4. UPDATE CONTINUOUSLY
+   Life events update the identity record:
+   → New credentials issued by verified issuers
+   → Old credentials revocable by the user
+   → Full history immutable for audit purposes
+```
+
+---
+
+## Tech Stack
+
+| Layer | Technology |
+|---|---|
+| Blockchain | Polygon (low fees, EVM-compatible, high throughput) |
+| Identity Standard | W3C Decentralized Identifiers (DID) + Verifiable Credentials (VC) |
+| ZK Proofs | Circom + SnarkJS (selective disclosure) |
+| Storage | IPFS + Filecoin (encrypted credential documents) |
+| Mobile App | React Native (iOS + Android) |
+| Backend API | Node.js + Express |
+| Smart Contracts | Solidity (DID Registry, Credential Issuer, Revocation Registry) |
+| Encryption | AES-256 + BLS signatures |
+| Offline Sync | SQLite local cache + IPFS delta sync |
+| Biometrics | iProov SDK (liveness detection) |
+
+---
+
+## Architecture
+
+```
+┌──────────────────────────────────────────────────────────┐
+│                       USER LAYER                          │
+│   Mobile App (iOS/Android)  |  Web Dashboard             │
+│   Offline QR / NFC Access                                │
+└─────────────────────┬────────────────────────────────────┘
+                      │
+┌─────────────────────▼────────────────────────────────────┐
+│                  APPLICATION LAYER                        │
+│  Identity API  |  Credential API  |  ZK Proof API        │
+└──────┬──────────────────┬───────────────────┬────────────┘
+       │                  │                   │
+┌──────▼──────┐   ┌───────▼───────┐   ┌──────▼──────────┐
+│  DID        │   │  IPFS /       │   │  ZK Proof       │
+│  Registry   │   │  Filecoin     │   │  Verifier       │
+│  (Polygon)  │   │  Encrypted    │   │  (SnarkJS)      │
+└──────┬──────┘   └───────┬───────┘   └──────┬──────────┘
+       │                  │                   │
+┌──────▼──────────────────▼───────────────────▼───────────┐
+│                    BLOCKCHAIN LAYER                       │
+│  DID Registry Contract                                   │
+│  Credential Issuance Contract                            │
+│  Revocation Registry Contract                            │
+│  Aid Eligibility Contract                                │
+└──────────────────────────────────────────────────────────┘
+```
+
+---
+
+## Smart Contracts
+
+### `DIDRegistry.sol`
+Manages creation, updating, and deactivation of Decentralized Identifiers.
+
+```solidity
+function registerDID(address owner, string calldata didDocument) external;
+function updateDID(string calldata did, string calldata newDocument) external;
+function deactivateDID(string calldata did) external;
+function resolveDID(string calldata did) external view returns (string memory);
+```
+
+### `CredentialIssuer.sol`
+Issues and manages Verifiable Credentials from authorized issuers.
+
+```solidity
+function issueCredential(
+    address subject,
+    bytes32 credentialHash,
+    uint256 expiryTimestamp,
+    CredentialType credType
+) external onlyVerifiedIssuer;
+
+function revokeCredential(bytes32 credentialId) external;
+function verifyCredential(bytes32 credentialId) external view returns (bool);
+```
+
+### `AidRegistry.sol`
+Tracks aid program enrollment and disbursement to prevent fraud and double-claiming.
+
+```solidity
+function enrollBeneficiary(address did, bytes32 programId) external onlyNGO;
+function recordDisbursement(address did, bytes32 programId, uint256 amount) external;
+function checkEligibility(address did, bytes32 programId) external view returns (bool);
+```
+
+---
+
+## Privacy & Security
+
+- **Zero-Knowledge Proofs** — users prove attributes (age, vaccination status, eligibility) without revealing underlying personal data
+- **Biometric Hashing** — raw biometric data is never stored; only cryptographic hashes are recorded on-chain
+- **User-Controlled Consent** — every data access request requires explicit wallet signature approval
+- **Encrypted Storage** — all documents on IPFS are AES-256 encrypted; only the user holds the decryption key
+- **Revocation** — users can revoke any credential or access grant at any time
+- **Audit Trail** — all access events are logged immutably for user review
+- **No Central Database** — there is no data honeypot; all data is distributed and user-owned
+
+---
+
+## Partner Integrations
+
+| Organization | Integration Type |
+|---|---|
+| UNHCR | Refugee registration and status verification |
+| World Food Programme | Aid disbursement and eligibility checks |
+| International Red Cross | Medical records access in conflict zones |
+| Mercy Corps | Cash transfer program enrollment |
+| UNICEF | Child education credential issuance |
+| WHO | Vaccination certificate issuance |
+| IOM | Resettlement case management |
+| Local NGOs | Custom credential issuance via open SDK |
+
+---
+
+## Getting Started
+
+### Prerequisites
+
+- Node.js v18+
+- Hardhat
+- MetaMask or any WalletConnect-compatible wallet
+- IPFS node (or use Infura/Pinata)
+
+### Installation
+
+```bash
+git clone https://github.com/refugeeid/core
+cd core
+npm install
+```
+
+### Environment Setup
+
+```bash
+cp .env.example .env
+# Configure:
+# POLYGON_RPC_URL=
+# DEPLOYER_PRIVATE_KEY=
+# IPFS_API_KEY=
+# BIOMETRIC_API_KEY=
+```
+
+### Deploy Contracts
+
+```bash
+npx hardhat compile
+npx hardhat deploy --network polygon
+```
+
+### Run the Mobile App
+
+```bash
+cd mobile
+npm install
+npx react-native run-android   # or run-ios
+```
+
+### Run Tests
+
+```bash
+npx hardhat test
+npm run test:zk     # ZK proof circuit tests
+```
+
+---
+
+## Roadmap
+
+### Phase 1 — Foundation (Q1–Q2 2025)
+- [x] DID Registry smart contracts
+- [x] Basic credential issuance
+- [x] Mobile app MVP (Android)
+- [ ] UNHCR pilot integration
+
+### Phase 2 — Scale (Q3–Q4 2025)
+- [ ] ZK proof selective disclosure
+- [ ] Offline-first QR/NFC access
+- [ ] iOS app launch
+- [ ] WFP and Red Cross integrations
+- [ ] 30-language support
+
+### Phase 3 — Ecosystem (2026)
+- [ ] Open issuer SDK for NGOs
+- [ ] Financial service integrations (mobile money, microfinance)
+- [ ] Legal aid platform integrations
+- [ ] Cross-chain identity portability
+- [ ] Governance DAO for protocol upgrades
+
+---
+
+## Contributing
+
+We welcome contributions from developers, NGO technologists, human rights advocates, and anyone who believes identity is a fundamental human right.
+
+1. Fork the repository
+2. Create a feature branch: `git checkout -b feature/your-feature`
+3. Commit your changes: `git commit -m 'Add feature'`
+4. Push to branch: `git push origin feature/your-feature`
+5. Open a Pull Request
+
+Please read [CONTRIBUTING.md](CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) before submitting.
+
+---
+
+## License
+
+This project is licensed under the **MIT License** — see [LICENSE](LICENSE) for details.
+
+---
+
+*Built with the belief that identity is not a privilege — it is a right.*
